@@ -1,0 +1,21 @@
+{
+  "required" : [ "contentDocumentId", "productId" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "contentDocumentId" : {
+      "title" : "Content Document Id",
+      "description" : "Id (starting with 069) of one problem photo",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "productId" : {
+      "title" : "Product Id",
+      "description" : "Product Id returned by get_product_catalog",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

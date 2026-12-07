@@ -1,0 +1,56 @@
+{
+  "required" : [ "productId", "area", "issue", "proposedService" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "area" : {
+      "title" : "Area",
+      "description" : "Confirmed area, exactly as written in the catalog",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "description" : {
+      "title" : "Description",
+      "description" : "Short summary of the problem and what the photos show",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "issue" : {
+      "title" : "Issue",
+      "description" : "Confirmed issue, exactly as written in the catalog",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "photoIds" : {
+      "title" : "Photo Ids",
+      "description" : "Comma-separated ids of ALL photos from this conversation, proof of purchase included",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "productId" : {
+      "title" : "Product Id",
+      "description" : "Product Id returned by get_product_catalog",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "proposedService" : {
+      "title" : "Proposed Service",
+      "description" : "Confirmed service, exactly as written in the catalog",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "purchaseProductName" : {
+      "title" : "Purchase Product Name",
+      "description" : "Product name as read from the proof of purchase, if one was used",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

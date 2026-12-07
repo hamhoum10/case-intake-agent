@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>2lT+duY7N3uLijjOp+VK9tvs9zBt+XN6EfKxxMymfzc=_1</activeVersionIdentifier>
+    <description>Identifies the issue and affected area shown in a product problem photo, choosing only from the product&apos;s catalog. Used by the Product Case Intake agent.</description>
+    <developerName>CaseIntake_Analyze_Problem</developerName>
+    <masterLabel>Case Intake - Analyze Problem Photo</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You are a field service technician looking at a photo of a problem with a product.
+
+Photo:
+{!$Input:Photo}
+
+Known issues for this product, one per line, as Area | Issue | Recommended service | Visual cues:
+{!$Input:Catalog}
+
+Describe in one short sentence what is visibly wrong in the photo. Then pick the single catalog line whose area and issue best match what you see. Copy the area and issue text exactly as written in the catalog. If nothing in the catalog matches, or the photo does not show the product, return empty area and issue.
+
+Confidence is &quot;high&quot; when the damage is clearly visible and matches the visual cues, &quot;medium&quot; when it is plausible, &quot;low&quot; otherwise.
+
+Reply with one JSON object only, no other text:
+{&quot;observation&quot;: &quot;...&quot;, &quot;area&quot;: &quot;...&quot;, &quot;issue&quot;: &quot;...&quot;, &quot;confidence&quot;: &quot;high|medium|low&quot;}</content>
+        <inputs>
+            <apiName>Photo</apiName>
+            <definition>SOBJECT://ContentDocument</definition>
+            <masterLabel>Photo</masterLabel>
+            <referenceName>Input:Photo</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>Catalog</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Catalog</masterLabel>
+            <referenceName>Input:Catalog</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT4Omni</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>2lT+duY7N3uLijjOp+VK9tvs9zBt+XN6EfKxxMymfzc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

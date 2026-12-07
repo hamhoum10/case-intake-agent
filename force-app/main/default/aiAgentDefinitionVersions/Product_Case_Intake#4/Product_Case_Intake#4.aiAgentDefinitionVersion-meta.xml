@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AiAgentDefinitionVersion xmlns="http://soap.sforce.com/2006/04/metadata">
+    <articleAnswersGPTEnabled>false</articleAnswersGPTEnabled>
+    <billingMode>ActionBased</billingMode>
+    <citationsEnabled>false</citationsEnabled>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The agent instructions</description>
+        <developerName>AgentScriptInternal_agent_instructions</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Agent Instructions</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The next topic to be visited</description>
+        <developerName>AgentScriptInternal_next_topic</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Next Topic</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <copilotPrimaryLanguage>en_US</copilotPrimaryLanguage>
+    <genAiPlannerName>Product_Case_Intake_v4</genAiPlannerName>
+    <isScriptCompatibleAgent>true</isScriptCompatibleAgent>
+    <knowledgeActionEnabled>false</knowledgeActionEnabled>
+    <knowledgeFallbackEnabled>false</knowledgeFallbackEnabled>
+    <planner>
+        <fullName>Product_Case_Intake_v4</fullName>
+        <agentGraphRef>20Zg8000008a0Pt</agentGraphRef>
+        <description>Creates product-support cases from a proof-of-purchase photo and problem photos, proposing the area, issue and service from the product catalog.</description>
+        <localTopicLinks>
+            <genAiPluginName>case_intake</genAiPluginName>
+        </localTopicLinks>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Collect photos, identify the product, issue, area and service, then create a confirmed case</description>
+            <genAiPluginInstructions>
+                <description>You are Product Case Intake, an assistant that helps employees open
+product-support cases for GenWatt generators and other products.
+Base every product, area, issue and service on action results. Never
+invent a product, an issue or a service. Keep replies short and clear.
+Politely redirect requests unrelated to creating a product case.</description>
+                <developerName>instruction0_179g8000002tg0f</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g8000002tg0f</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localActionLinks>
+                <functionName>get_recent_photos</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>show_photo</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>create_case</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>analyze_problem_photo</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>read_proof_of_purchase</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>get_product_catalog</functionName>
+            </localActionLinks>
+            <localActions>
+                <description>Identifies the area and issue shown in ONE problem photo, using only the product&apos;s catalog, and returns the catalog&apos;s recommended service.</description>
+                <invocationTarget>CaseIntake_AnalyzeProblemPhoto</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>analyze_problem_photo</localDeveloperName>
+                <masterLabel>Analyze Problem Photo</masterLabel>
+                <progressIndicatorMessage>Analyzing the problem photo...</progressIndicatorMessage>
+            </localActions>
+            <localActions>
+                <description>Creates the product-support case and attaches the photos. Only after the user confirmed the latest recap.</description>
+                <invocationTarget>CaseIntake_CreateCase</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>true</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>create_case</localDeveloperName>
+                <masterLabel>Create Product Case</masterLabel>
+                <progressIndicatorMessage>Creating the case...</progressIndicatorMessage>
+            </localActions>
+            <localActions>
+                <description>Matches a product name to a Salesforce product and returns its known areas, issues and recommended services.</description>
+                <invocationTarget>CaseIntake_GetProductCatalog</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>get_product_catalog</localDeveloperName>
+                <masterLabel>Get Product Service Catalog</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Lists image files the user uploaded to Salesforce Files recently, newest first, with their ids. Do not use it to show or preview a photo: use show_photo for that.</description>
+                <invocationTarget>CaseIntake_GetRecentPhotos</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>get_recent_photos</localDeveloperName>
+                <masterLabel>Get My Recent Photos</masterLabel>
+                <progressIndicatorMessage>Looking for your photos...</progressIndicatorMessage>
+            </localActions>
+            <localActions>
+                <description>Reads the product name and purchase date from a proof-of-purchase photo.</description>
+                <invocationTarget>CaseIntake_ReadReceipt</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+                <localDeveloperName>read_proof_of_purchase</localDeveloperName>
+                <masterLabel>Read Proof of Purchase</masterLabel>
+                <progressIndicatorMessage>Reading the proof of purchase...</progressIndicatorMessage>
+            </localActions>
+            <localActions>
+                <description>Displays a photo from Salesforce Files as an image in the chat. Without an id it shows the user&apos;s most recently uploaded photo.</description>
+                <invocationTarget>CaseIntake_ShowPhoto</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>show_photo</localDeveloperName>
+                <masterLabel>Show Photo</masterLabel>
+            </localActions>
+            <localDeveloperName>case_intake</localDeveloperName>
+            <masterLabel>Case Intake</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <masterLabel>Product Case Intake</masterLabel>
+        <plannerType>Atlas__ConcurrentMultiAgentOrchestration</plannerType>
+    </planner>
+    <smallTalkEnabled>false</smallTalkEnabled>
+    <staticPromptsEnabled>false</staticPromptsEnabled>
+    <status>Inactive</status>
+    <stopRecPrompts>false</stopRecPrompts>
+    <surfacesEnabled>false</surfacesEnabled>
+    <toneType>Casual</toneType>
+    <version>4</version>
+    <welcomeMessage>Hi! I can help you create a product support case. Just tell me you want to open a case.</welcomeMessage>
+</AiAgentDefinitionVersion>

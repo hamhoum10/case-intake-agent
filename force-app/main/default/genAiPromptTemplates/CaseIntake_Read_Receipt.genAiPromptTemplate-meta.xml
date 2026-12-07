@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>2lT+duY7N3uLijjOp+VK9tvs9zBt+XN6EfKxxMymfzc=_1</activeVersionIdentifier>
+    <description>Reads the product name and purchase date from a proof-of-purchase photo. Used by the Product Case Intake agent.</description>
+    <developerName>CaseIntake_Read_Receipt</developerName>
+    <masterLabel>Case Intake - Read Receipt</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You are reading a photo of a proof of purchase (receipt, invoice or order confirmation).
+
+Photo:
+{!$Input:Photo}
+
+Find the name of the product that was bought. Prefer the full model name as printed, including brand, fuel type and power rating (for example &quot;GenWatt Diesel 10kW&quot;). Ignore taxes, shipping, services and warranty lines when a product line exists. If the purchase date is visible, return it as YYYY-MM-DD.
+
+If the image is not a proof of purchase or no product name is readable, return an empty productName.
+
+Reply with one JSON object only, no other text:
+{&quot;productName&quot;: &quot;...&quot;, &quot;purchaseDate&quot;: &quot;...&quot;}</content>
+        <inputs>
+            <apiName>Photo</apiName>
+            <definition>SOBJECT://ContentDocument</definition>
+            <masterLabel>Photo</masterLabel>
+            <referenceName>Input:Photo</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT4Omni</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>2lT+duY7N3uLijjOp+VK9tvs9zBt+XN6EfKxxMymfzc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

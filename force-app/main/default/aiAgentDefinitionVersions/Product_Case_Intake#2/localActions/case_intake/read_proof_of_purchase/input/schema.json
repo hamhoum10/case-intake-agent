@@ -1,0 +1,14 @@
+{
+  "required" : [ "contentDocumentId" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "contentDocumentId" : {
+      "title" : "Content Document Id",
+      "description" : "Id (starting with 069) of the proof-of-purchase photo",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

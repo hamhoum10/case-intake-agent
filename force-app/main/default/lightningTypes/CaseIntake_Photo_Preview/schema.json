@@ -1,0 +1,5 @@
+{
+  "title": "Case Intake Photo Preview",
+  "description": "A photo from Salesforce Files shown as an image in the Agentforce chat.",
+  "lightning:type": "@apexClassType/c__CaseIntake_PhotoPreview"
+}

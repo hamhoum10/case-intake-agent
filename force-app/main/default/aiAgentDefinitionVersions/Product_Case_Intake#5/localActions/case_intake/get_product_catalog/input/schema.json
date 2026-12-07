@@ -1,0 +1,14 @@
+{
+  "required" : [ "productName" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "productName" : {
+      "title" : "Product Name",
+      "description" : "Product name read from the proof of purchase or typed by the user",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

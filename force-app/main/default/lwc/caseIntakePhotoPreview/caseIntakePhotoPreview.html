@@ -1,0 +1,15 @@
+<template>
+    <template lwc:if={hasPhoto}>
+        <div class="card">
+            <img class="photo" src={value.imageUrl} alt={value.title} onclick={openFile} onerror={handleError} title="Open in Files" />
+            <template lwc:if={loadFailed}>
+                <p class="slds-text-color_weak slds-p-around_x-small">The image could not be loaded.</p>
+            </template>
+            <div class="meta">
+                <div class="slds-truncate slds-text-title_bold" title={value.title}>{value.title}</div>
+                <div class="slds-text-body_small slds-text-color_weak">{value.fileType} · uploaded {value.uploadedAt}</div>
+            </div>
+            <lightning-button variant="base" label="Open file" icon-name="utility:preview" onclick={openFile}></lightning-button>
+        </div>
+    </template>
+</template>

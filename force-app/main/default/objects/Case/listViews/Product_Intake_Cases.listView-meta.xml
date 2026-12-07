@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Product_Intake_Cases</fullName>
+    <columns>CASES.CASE_NUMBER</columns>
+    <columns>CASES.SUBJECT</columns>
+    <columns>Intake_Product__c</columns>
+    <columns>Issue_Area__c</columns>
+    <columns>Issue_Type__c</columns>
+    <columns>Proposed_Service__c</columns>
+    <columns>CASES.STATUS</columns>
+    <columns>CASES.CREATED_DATE_DATE_ONLY</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Intake_Product__c</field>
+        <operation>notEqual</operation>
+    </filters>
+    <label>Product Intake Cases</label>
+</ListView>
