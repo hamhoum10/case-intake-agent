@@ -38,7 +38,7 @@ public with sharing class CaseIntake_AnalyzeProblemPhoto {
                 ];
                 Map<String, Object> parsed = CaseIntake_Prompt.parseJson(CaseIntake_Prompt.run(
                     TEMPLATE,
-                    req.contentDocumentId,
+                    CaseIntake_Prompt.documentId(req.contentDocumentId),
                     new Map<String, String>{ 'Catalog' => CaseIntake_GetProductCatalog.catalogText(req.productId) }
                 ));
                 r.observation = CaseIntake_Prompt.str(parsed, 'observation');

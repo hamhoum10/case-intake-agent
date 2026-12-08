@@ -28,7 +28,7 @@ public with sharing class CaseIntake_ShowPhoto {
             res.message = '';
             List<ContentVersion> versions;
             if (String.isNotBlank(req.contentDocumentId)) {
-                String docId = req.contentDocumentId.trim();
+                String docId = CaseIntake_Prompt.documentId(req.contentDocumentId);
                 versions = [
                     SELECT Id, ContentDocumentId, Title, FileType, CreatedDate
                     FROM ContentVersion

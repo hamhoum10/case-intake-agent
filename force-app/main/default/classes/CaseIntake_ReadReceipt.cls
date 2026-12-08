@@ -25,7 +25,7 @@ public with sharing class CaseIntake_ReadReceipt {
             r.readable = false;
             try {
                 Map<String, Object> parsed = CaseIntake_Prompt.parseJson(
-                    CaseIntake_Prompt.run(TEMPLATE, req.contentDocumentId, null)
+                    CaseIntake_Prompt.run(TEMPLATE, CaseIntake_Prompt.documentId(req.contentDocumentId), null)
                 );
                 r.productName = CaseIntake_Prompt.str(parsed, 'productName');
                 r.purchaseDate = CaseIntake_Prompt.str(parsed, 'purchaseDate');

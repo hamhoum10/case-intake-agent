@@ -1,0 +1,35 @@
+.zone {
+    border: 2px dashed #aeaeae;
+    border-radius: 0.5rem;
+    padding: 1.25rem 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    background: #fafaf9;
+    transition: background 0.15s, border-color 0.15s;
+}
+.zone:hover,
+.zone_active {
+    border-color: #0176d3;
+    background: #eef4ff;
+}
+.spinner {
+    height: 2.5rem;
+}
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+.thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    display: block;
+}
+.info {
+    flex: 1;
+    min-width: 0;
+}

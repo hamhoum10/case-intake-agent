@@ -34,6 +34,26 @@ public with sharing class CaseIntake_Prompt {
         return output.generations[0].text;
     }
 
+    /**
+     * Returns the ContentDocument Id (069...) for a photo id. Photos come either from Salesforce Files
+     * (069 document ids) or from files dropped into the chat, which may carry a ContentVersion id (068...).
+     * Returns null when the id is not a file the user can see.
+     */
+    public static String documentId(String anyId) {
+        if (String.isBlank(anyId)) {
+            return null;
+        }
+        String id = anyId.trim();
+        if (id.startsWith('069') && (id.length() == 15 || id.length() == 18)) {
+            return id;
+        }
+        if (id.startsWith('068') && (id.length() == 15 || id.length() == 18)) {
+            List<ContentVersion> versions = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :id WITH USER_MODE LIMIT 1];
+            return versions.isEmpty() ? null : versions[0].ContentDocumentId;
+        }
+        return null;
+    }
+
     /** Pulls the first {...} block out of a model reply and parses it. */
     public static Map<String, Object> parseJson(String text) {
         if (String.isBlank(text)) {

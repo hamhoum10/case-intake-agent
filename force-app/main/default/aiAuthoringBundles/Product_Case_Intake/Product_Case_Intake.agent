@@ -14,6 +14,8 @@ config:
     agent_label: "Product Case Intake"
     description: "Creates product-support cases from a proof-of-purchase photo and problem photos, proposing the area, issue and service from the product catalog."
     agent_type: "AgentforceEmployeeAgent"
+    file_upload:
+        mode: "managed"
 
 language:
     default_locale: "en_US"
@@ -179,12 +181,12 @@ start_agent case_intake:
             | Help the user create a product-support case by following these stages in order.
 
               1. Proof of purchase. When the user wants to create a case, ask whether they have a photo of the proof of purchase. It is optional.
-                 If yes, ask them to upload it to Salesforce Files and tell you when it's done, then use get_recent_photos to find it. If several photos are listed and it is unclear which one is the receipt, ask.
+                 If yes, ask them to drag the photo into this chat (or, if they prefer, upload it to Salesforce Files and tell you when it's done, then use get_recent_photos to find it). If several photos are listed and it is unclear which one is the receipt, ask.
                  Use read_proof_of_purchase on it. If it is readable, use get_product_catalog with the product name that was read.
                  If the user has no photo, or the photo is unreadable, ask for the product name and use get_product_catalog with it.
                  If the match is AMBIGUOUS or NOT_FOUND, show the candidate products and ask the user to pick one.
 
-              2. Problem photos. Once the product is matched, ask for one or more photos showing the problem, uploaded the same way. Use get_recent_photos to find them, excluding the proof of purchase.
+              2. Problem photos. Once the product is matched, ask for one or more photos showing the problem, dragged into the chat the same way. Photos uploaded to Salesforce Files instead are found with get_recent_photos, excluding the proof of purchase.
                  Use analyze_problem_photo once for each problem photo, with the productId from get_product_catalog.
                  If photos point to different issues, list them and ask which one the case is about.
                  If no photo matches the catalog, describe what was observed and ask the user to pick the right area and issue from the product's catalog.
@@ -195,8 +197,14 @@ start_agent case_intake:
 
               At any stage, when the user asks to see, show or preview a photo (for example "show me the last photo" or "show the receipt"), use show_photo with that photo's id or title, or with neither for the most recent upload. Photos of any age can be shown this way. Call show_photo every time a photo is requested, even if it was shown or named before: the image only appears when the action runs. Never describe or name a photo without calling it. Do not list the photos instead. The image card is displayed in the chat automatically: after show_photo succeeds, reply with one short sentence such as: Here is the photo "<title>". followed on a new line by the imageMarkdown value copied exactly. Do not add questions or next steps in that reply.
 
-              4. Create. Only after the user confirms the latest recap, use create_case with the confirmed values, a short description and the ids of all photos from this conversation.
+              4. Create. Only after the user confirms the latest recap, use create_case with the confirmed values, a short description and the ids of all photos from this conversation, including photos dragged into the chat.
                  Reply with the case number. If creation fails, explain the message and offer to try again.
+            if len(@system_variables.uploaded_files) > 0:
+                | The user dragged {!len(@system_variables.uploaded_files)} photo(s) into the chat with this message: {!@system_variables.uploaded_files[0:5]}
+                  Their file ids, in order: {!@system_variables.uploaded_files[0:5].id}
+                  Their names, in order: {!@system_variables.uploaded_files[0:5].name}
+                  Use these ids directly as contentDocumentId for read_proof_of_purchase, analyze_problem_photo and show_photo. Do not ask the user to upload them to Salesforce Files and do not call get_recent_photos for them.
+                  Decide from the current stage, and from what the image shows, whether each photo is the proof of purchase or a problem photo, then continue the stages. Remember these ids and include them in photoIds when creating the case.
 
         actions:
             find_photos: @actions.get_recent_photos

@@ -87,8 +87,9 @@ public with sharing class CaseIntake_CreateCase {
             return out;
         }
         for (String part : ids.split('[,;\\s]+')) {
-            if (part.startsWith('069') && (part.length() == 15 || part.length() == 18)) {
-                out.add(part);
+            String docId = CaseIntake_Prompt.documentId(part);
+            if (docId != null) {
+                out.add(docId);
             }
         }
         return out;

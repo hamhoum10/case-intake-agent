@@ -1,0 +1,40 @@
+<template>
+    <div class="slds-p-around_small">
+        <div class={zoneClass} onclick={handlePick} role="button" tabindex="0">
+            <lightning-icon icon-name="utility:image" size="medium" alternative-text="Photo"></lightning-icon>
+            <p class="slds-text-heading_small slds-m-top_x-small">Drop a photo anywhere on this page</p>
+            <p class="slds-text-body_small slds-text-color_weak">Even onto the agent chat. Or click here to pick one.</p>
+            <input type="file" accept="image/*" multiple class="slds-hide" onchange={handleInput} />
+        </div>
+
+        <template lwc:if={busy}>
+            <div class="slds-is-relative slds-m-vertical_medium spinner">
+                <lightning-spinner alternative-text="Saving photo" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:if={error}>
+            <p class="slds-text-color_error slds-m-top_small">{error}</p>
+        </template>
+
+        <template lwc:if={hasPhotos}>
+            <p class="slds-text-title_caps slds-m-top_medium slds-m-bottom_x-small">Your latest photos</p>
+            <ul>
+                <template for:each={photos} for:item="p">
+                    <li key={p.contentDocumentId} class="row">
+                        <a href={p.fileUrl} target="_blank"><img src={p.imageUrl} alt={p.title} class="thumb" /></a>
+                        <div class="info">
+                            <p class="slds-truncate" title={p.title}>{p.title}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">{p.uploadedAt}</p>
+                        </div>
+                        <lightning-button-icon icon-name="utility:copy" alternative-text="Copy text for the agent" title="Copy text for the agent"
+                            data-id={p.contentDocumentId} onclick={handleCopy} size="small"></lightning-button-icon>
+                    </li>
+                </template>
+            </ul>
+            <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                Then tell the agent "use my latest photo", or paste the copied text.
+            </p>
+        </template>
+    </div>
+</template>

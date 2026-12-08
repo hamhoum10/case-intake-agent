@@ -45,6 +45,19 @@ private class CaseIntake_ShowPhoto_Test {
     }
 
     @IsTest
+    static void acceptsChatUploadVersionId() {
+        Id docId = upload('Dropped in chat', 'jpg');
+        Id versionId = [SELECT Id FROM ContentVersion WHERE ContentDocumentId = :docId AND IsLatest = TRUE].Id;
+        Assert.areEqual(docId, CaseIntake_Prompt.documentId(versionId));
+        Assert.areEqual(docId, CaseIntake_Prompt.documentId(docId));
+        Assert.isNull(CaseIntake_Prompt.documentId('not-an-id'));
+        Assert.isNull(CaseIntake_Prompt.documentId(null));
+        CaseIntake_ShowPhoto.Response r = run(versionId);
+        Assert.isTrue(r.found);
+        Assert.areEqual('Dropped in chat', r.photo.title);
+    }
+
+    @IsTest
     static void rejectsNonImageAndMissing() {
         Id docId = upload('Notes', 'txt');
         Assert.isFalse(run(docId).found);
