@@ -17,6 +17,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>CaseIntake_FindCases</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>CaseIntake_GetAccess</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>CaseIntake_GetProductCatalog</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -40,6 +48,18 @@
         <apexClass>CaseIntake_ReadReceipt</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>CaseIntake_Create_Cases</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>CaseIntake_View_All_Cases</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>CaseIntake_View_Cases</name>
+    </customPermissions>
     <description>Access to the Product Case Intake agent's data and actions.</description>
     <fieldPermissions>
         <editable>true</editable>

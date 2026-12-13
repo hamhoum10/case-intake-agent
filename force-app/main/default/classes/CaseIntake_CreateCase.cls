@@ -14,6 +14,8 @@ public with sharing class CaseIntake_CreateCase {
         public String photoIds;
         @InvocableVariable(label='Purchase Product Name' description='Product name as read from the proof of purchase, if any.')
         public String purchaseProductName;
+        @InvocableVariable(label='End User Id' description='Messaging end user, contact or user id of the person in a customer chat. Leave empty in the employee agent.')
+        public String endUserId;
     }
 
     public class Result {
@@ -39,6 +41,11 @@ public with sharing class CaseIntake_CreateCase {
     private static Result create(Request req) {
         Result r = new Result();
         r.success = false;
+        CaseIntake_Access.Person person = CaseIntake_Access.resolve(req.endUserId);
+        if (!person.canCreate) {
+            r.message = 'You do not have permission to create cases. You can only look up cases.';
+            return r;
+        }
         List<Product_Service_Catalog__c> entries = [
             SELECT Id, Product__r.Name
             FROM Product_Service_Catalog__c
@@ -60,8 +67,14 @@ public with sharing class CaseIntake_CreateCase {
                 Issue_Area__c = req.area,
                 Issue_Type__c = req.issue,
                 Proposed_Service__c = req.proposedService,
-                Purchase_Product_Name__c = String.isBlank(req.purchaseProductName) ? null : req.purchaseProductName.left(255)
+                Purchase_Product_Name__c = String.isBlank(req.purchaseProductName) ? null : req.purchaseProductName.left(255),
+                Origin = person.isExternal ? 'Web' : null
             );
+            if (person.isExternal) {
+                // Customer chat: the case belongs to the site user's contact and company.
+                c.ContactId = person.contactId;
+                c.AccountId = person.accountId;
+            }
             insert as user c;
             List<ContentDocumentLink> links = new List<ContentDocumentLink>();
             for (String docId : splitIds(req.photoIds)) {

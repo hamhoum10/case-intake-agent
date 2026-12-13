@@ -82,19 +82,36 @@ private class CaseIntake_Test {
         Assert.areEqual('A flat tire', miss.observation);
     }
 
+    // A user who may create cases with the agent (Boutique permission set).
+    static User boutiqueUser() {
+        Profile prof = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User u = new User(Alias = 'btq', LastName = 'Boutique', Email = 'btq@example.com',
+            Username = 'btq.' + System.currentTimeMillis() + '@caseintake.test', ProfileId = prof.Id,
+            TimeZoneSidKey = 'Europe/Paris', LocaleSidKey = 'en_US', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US');
+        insert u;
+        insert new PermissionSetAssignment(AssigneeId = u.Id,
+            PermissionSetId = [SELECT Id FROM PermissionSet WHERE Name = 'CaseIntake_Boutique'].Id);
+        return u;
+    }
+
     @IsTest
     static void createCaseAttachesPhotos() {
-        CaseIntake_CreateCase.Request req = new CaseIntake_CreateCase.Request();
-        req.productId = diesel().Id;
-        req.area = 'Fuel System';
-        req.issue = 'Fuel leak';
-        req.proposedService = 'Fuel line and seal replacement';
-        req.description = 'Leak under the tank';
-        req.photoIds = photoId();
-        CaseIntake_CreateCase.Result r = CaseIntake_CreateCase.createCase(new List<CaseIntake_CreateCase.Request>{ req })[0];
-        Assert.isTrue(r.success, r.message);
-        Assert.isNotNull(r.caseNumber);
-        Assert.areEqual(1, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :r.caseId]);
+        Id productId = diesel().Id;
+        System.runAs(boutiqueUser()) {
+            ContentVersion cv = new ContentVersion(Title = 'my leak', PathOnClient = 'my-leak.jpg', VersionData = Blob.valueOf('img'));
+            insert cv;
+            CaseIntake_CreateCase.Request req = new CaseIntake_CreateCase.Request();
+            req.productId = productId;
+            req.area = 'Fuel System';
+            req.issue = 'Fuel leak';
+            req.proposedService = 'Fuel line and seal replacement';
+            req.description = 'Leak under the tank';
+            req.photoIds = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :cv.Id].ContentDocumentId;
+            CaseIntake_CreateCase.Result r = CaseIntake_CreateCase.createCase(new List<CaseIntake_CreateCase.Request>{ req })[0];
+            Assert.isTrue(r.success, r.message);
+            Assert.isNotNull(r.caseNumber);
+            Assert.areEqual(1, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :r.caseId]);
+        }
     }
 
     @IsTest

@@ -1,12 +1,12 @@
 system:
     instructions: |
-        You are Product Case Intake, an assistant that helps employees open
-        product-support cases for GenWatt generators and other products.
-        Base every product, area, issue and service on action results. Never
-        invent a product, an issue or a service. Keep replies short and clear.
-        Politely redirect requests unrelated to creating a product case.
+        You are Product Case Intake, an assistant that helps employees open and
+        look up product-support cases for GenWatt generators and other products.
+        Base every product, area, issue, service and case on action results. Never
+        invent a product, an issue, a service or a case. Keep replies short and clear.
+        Politely redirect requests unrelated to product cases.
     messages:
-        welcome: "Hi! I can help you create a product support case. Just tell me you want to open a case."
+        welcome: "Hi! I can help you with product support cases: open a new case or look up existing ones."
         error: "Sorry, something went wrong. Please try again."
 
 config:
@@ -17,6 +17,18 @@ config:
     file_upload:
         mode: "managed"
 
+variables:
+    access_loaded: mutable boolean = False
+        description: "True once the user's case rights were loaded"
+    can_create_cases: mutable boolean = False
+        description: "True if the user may create cases"
+    can_view_cases: mutable boolean = False
+        description: "True if the user may look up cases"
+    can_view_all_cases: mutable boolean = False
+        description: "True if the user may look up every product case"
+    person_name: mutable string = ""
+        description: "Name of the user"
+
 language:
     default_locale: "en_US"
     additional_locales: ""
@@ -24,9 +36,63 @@ language:
 
 start_agent case_intake:
     label: "Case Intake"
-    description: "Collect photos, identify the product, issue, area and service, then create a confirmed case"
+    description: "Create confirmed product cases from photos, or look up existing cases, depending on the user's rights"
+
+    before_reasoning:
+        if @variables.access_loaded == False:
+            run @actions.get_my_access
+                set @variables.can_create_cases = @outputs.canCreate
+                set @variables.can_view_cases = @outputs.canView
+                set @variables.can_view_all_cases = @outputs.canViewAll
+                set @variables.person_name = @outputs.person
+            set @variables.access_loaded = True
 
     actions:
+        get_my_access:
+            description: "Loads what the current user may do: create cases, view their own cases, or view all cases."
+            label: "Get My Case Access"
+            target: "apex://CaseIntake_GetAccess"
+            inputs:
+                endUserId: string
+                    description: "Leave empty"
+                    is_required: False
+            outputs:
+                canCreate: boolean
+                    description: "True if the user may create cases"
+                canView: boolean
+                    description: "True if the user may look up cases"
+                canViewAll: boolean
+                    description: "True if the user may look up every product case"
+                person: string
+                    description: "Name of the user"
+
+        find_cases:
+            description: "Finds product-support cases the user may see, newest first. Search by case number, product, area, issue or subject words, and optionally by status."
+            label: "Find Cases"
+            target: "apex://CaseIntake_FindCases"
+            include_in_progress_indicator: True
+            progress_indicator_message: "Looking up cases..."
+            inputs:
+                searchText: string
+                    description: "Case number, product, area, issue or words from the subject. Leave empty for the latest cases."
+                    is_required: False
+                status: string
+                    description: "Only cases with this status, for example New, Working or Closed. Leave empty for any status."
+                    is_required: False
+                endUserId: string
+                    description: "Leave empty"
+                    is_required: False
+            outputs:
+                allowed: boolean
+                    description: "False if the user may not look up cases"
+                caseCount: integer
+                    description: "Number of cases found"
+                cases: string
+                    description: "Cases found as Number | Subject | Status | Area | Issue | Proposed service | Date (| Company or creator for all-case searches)"
+                    is_displayable: True
+                scope: string
+                    description: "Which cases were searched"
+
         get_recent_photos:
             description: "Lists image files the user uploaded to Salesforce Files recently, newest first, with their ids. Do not use it to show or preview a photo: use show_photo for that."
             label: "Get My Recent Photos"
@@ -178,7 +244,14 @@ start_agent case_intake:
 
     reasoning:
         instructions: ->
-            | Help the user create a product-support case by following these stages in order.
+            | You are helping {!@variables.person_name}.
+            if @variables.can_view_cases == True:
+                | To look up existing cases, use find_cases. It only searches the cases this user may see. Show the results as a short list with case number, subject, status and proposed service. Never show cases that find_cases did not return.
+            if @variables.can_view_all_cases == True:
+                | This user may see every product case, from all boutiques and companies.
+            if @variables.can_create_cases == False:
+                | This user may NOT create cases: they can only look up cases. If they ask to create or open a case, or send photos for a new case, explain politely that their access only allows looking up cases and offer to look one up. Do not start the stages below.
+            | Help users who may create cases to create a product-support case by following these stages in order.
 
               1. Proof of purchase. When the user wants to create a case, ask whether they have a photo of the proof of purchase. It is optional.
                  If yes, ask them to drag the photo into this chat (or, if they prefer, upload it to Salesforce Files and tell you when it's done, then use get_recent_photos to find it). If several photos are listed and it is unclear which one is the receipt, ask.
@@ -208,18 +281,27 @@ start_agent case_intake:
 
         actions:
             find_photos: @actions.get_recent_photos
+                available when @variables.can_create_cases == True
                 with minutesBack = ...
+            look_up_cases: @actions.find_cases
+                available when @variables.can_view_cases == True
+                with searchText = ...
+                with status = ...
             show_a_photo: @actions.show_photo
                 with contentDocumentId = ...
                 with photoTitle = ...
             read_receipt: @actions.read_proof_of_purchase
+                available when @variables.can_create_cases == True
                 with contentDocumentId = ...
             find_product: @actions.get_product_catalog
+                available when @variables.can_create_cases == True
                 with productName = ...
             analyze_photo: @actions.analyze_problem_photo
+                available when @variables.can_create_cases == True
                 with contentDocumentId = ...
                 with productId = ...
             create_product_case: @actions.create_case
+                available when @variables.can_create_cases == True
                 with productId = ...
                 with area = ...
                 with issue = ...
